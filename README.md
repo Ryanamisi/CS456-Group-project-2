@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 CS456-Group-project-2
 
 ## Team Members
@@ -127,3 +128,6 @@ instance/tasks.db
 
 The database is created automatically.
 The database file is excluded from GitHub.
+=======
+# CS456-Group-project-2
+>>>>>>> 0aa61ad4b1996bf5175eece2c948205fccb8b7e7
