@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Secure Task Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 35px 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin: 8px 0 15px;
+        }
+
+        button, .button {
+            background: #2563eb;
+            color: white;
+            border: 0;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        button:hover {
+            opacity: .9;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .logout {
+            background: #475569;
+        }
+
+        .admin {
+            background: #7c3aed;
+        }
+
+        .task {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+        }
+
+        .task:last-child {
+            border-bottom: 0;
+        }
+
+        .completed {
+            color: #64748b;
+            text-decoration: line-through;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        form {
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+            <h1>Secure Task Manager</h1>
+
+            <p class="muted">
+                Welcome, {{ user.username }}!
+                Your role: {{ user.role }}
+            </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="logout">
+                Log Out
+            </button>
+        </form>
+
+    </div>
+
+    {% if user.role == 'admin' %}
+
+        <div class="card">
+            <h2>Administrator Access</h2>
+
+            <p>
+                You have permission to view and manage all users' tasks.
+            </p>
+
+            <a
+                class="button admin"
+                href="{{ url_for('admin_dashboard') }}"
+            >
+                Open Admin Dashboard
+            </a>
+        </div>
+
+    {% endif %}
+
+    <div class="card">
+
+        <h2>My Tasks</h2>
+
+        <form method="POST" action="{{ url_for('create_task') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="title">Task Title</label>
+
+            <input
+                type="text"
+                id="title"
+                name="title"
+                maxlength="120"
+                required
+                placeholder="Enter a new task"
+            >
+
+            <label for="description">Description</label>
+
+            <input
+                type="text"
+                id="description"
+                name="description"
+                maxlength="500"
+                placeholder="Optional description"
+            >
+
+            <button type="submit">Add Task</button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>My Task List</h2>
+
+        {% if tasks %}
+
+            {% for task in tasks %}
+
+                <div class="task">
+
+                    <h3 class="{% if task.completed %}completed{% endif %}">
+                        {{ task.title }}
+                    </h3>
+
+                    <p class="muted">
+                        {{ task.description }}
+                    </p>
+
+                    <p>
+                        Status:
+
+                        {% if task.completed %}
+                            Completed
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </p>
+
+                    <div class="task-actions">
+
+                        {% if not task.completed %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'complete_task',
+                                    task_id=task.id
+                                ) }}"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button type="submit">
+                                    Mark Complete
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'delete_task',
+                                task_id=task.id
+                            ) }}"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button type="submit" class="delete">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="muted">
+                You don't have any tasks yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

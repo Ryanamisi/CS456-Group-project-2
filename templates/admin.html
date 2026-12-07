@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Secure Task Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px 20px;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .task {
+            padding: 15px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .task:last-child {
+            border-bottom: 0;
+        }
+
+        button, .button {
+            display: inline-block;
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .logout {
+            background: #475569;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        form {
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Administrator Dashboard</h1>
+
+    <p>
+        Welcome, {{ user.username }}.
+        You have administrator access.
+    </p>
+
+    <div class="header-actions">
+
+        <a class="button" href="{{ url_for('dashboard') }}">
+            Return to My Dashboard
+        </a>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="logout">
+                Log Out
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>All User Tasks</h2>
+
+        <p class="muted">
+            Administrators can view tasks belonging to every account.
+        </p>
+
+        {% for task in tasks %}
+
+            <div class="task">
+
+                <h3>{{ task.title }}</h3>
+
+                <p>{{ task.description }}</p>
+
+                <p>
+                    Owner:
+                    <strong>{{ task.username }}</strong>
+                </p>
+
+                <p>
+                    Status:
+                    {{ 'Completed' if task.completed else 'Pending' }}
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'admin_delete_task',
+                        task_id=task.id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="delete">
+                        Delete Task
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>No tasks have been created.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
